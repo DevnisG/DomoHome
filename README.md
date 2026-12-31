@@ -27,17 +27,9 @@ La integración de luces y la de cerradura se configuran por separado. La apertu
 
 El diseño usa Liquid Glass cuando está disponible y ofrece materiales nativos como alternativa en versiones anteriores de macOS.
 
-## Homebrew
+## Instalación desde el código fuente
 
-Cuando se publiquen el ZIP de la versión y el cask en el tap de DevnisG, instalá DomoHome en una Mac con Apple Silicon con estos comandos.
-
-```sh
-brew tap devnisg/tap
-brew install --cask devnisg/tap/domohome
-open -a DomoHome
-```
-
-Para actualizar una instalación de Homebrew, usá `brew upgrade --cask devnisg/tap/domohome`. Si ya instalaste la app manualmente, evitá dejar dos copias en Aplicaciones.
+Seguí los pasos de [Desarrollo](#desarrollo). Para uso local, elegí **Sign to Run Locally** en Xcode y compilá el esquema **DomoHome**. En **Product → Show Build Folder in Finder**, buscá `DomoHome.app` dentro de **Products** y copiala a `~/Applications` o `/Applications`. Si ya tenés una copia, cerrala desde **Salir** en la barra de menú antes de reemplazarla.
 
 ## Primer inicio
 
@@ -90,22 +82,22 @@ bash scripts/build-tuya-helper.sh osx-arm64
 open DomoHome.xcodeproj
 ```
 
-Para comprobar la compilación sin una cuenta de firma personal, ejecutá este comando. La distribución requiere una firma de Developer ID.
+Para comprobar la compilación sin una cuenta de firma personal, ejecutá este comando. Para ejecutar la app, usá la opción de firma local indicada arriba.
 
 ```sh
 xcodebuild -project DomoHome.xcodeproj -scheme DomoHome \
   -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-Las pruebas usan datos ficticios. La última comprueba el cask con una copia local de Release, su servicio y sus acciones de Siri. Requiere Homebrew y no instala la app ni descarga la versión de GitHub.
+Las pruebas usan datos ficticios. El último comando verifica una copia local de Release, el servicio del timbre, las acciones de Siri y la suma SHA-256 de un ZIP temporal. Ajustá la ruta si instalaste la app en otra carpeta.
 
 ```sh
 bash scripts/test-configuration.sh
 bash scripts/test-doorbell-process.sh
-bash scripts/package-release.sh --test-cask "$HOME/Applications/DomoHome.app"
+bash scripts/package-release.sh --test-archive "$HOME/Applications/DomoHome.app"
 ```
 
-### Distribución y cask
+### Distribución con Developer ID
 
 Configurá `DOMOHOME_SIGNING_IDENTITY` con una identidad Developer ID Application y `DOMOHOME_NOTARY_PROFILE` con el perfil de notarización del Llavero. Usá una carpeta nueva fuera del repositorio. La auditoría requiere Gitleaks.
 
@@ -114,10 +106,7 @@ bash scripts/audit-secrets.sh
 bash scripts/package-release.sh "$HOME/DomoHome-1.0.1"
 ```
 
-El script usa Apple Silicon por defecto. Con el perfil configurado, envía la app a Apple, adjunta el comprobante de notarización y verifica el resultado. Después genera el ZIP final, calcula su SHA-256 y completa [la plantilla del cask](Packaging/domohome.rb.in).
-
-1. Publicá `DomoHome-1.0.1-arm64.zip` y `DomoHome-1.0.1-arm64.zip.sha256` en la versión `v1.0.1` de [DevnisG/DomoHome](https://github.com/DevnisG/DomoHome/releases).
-2. Copiá el archivo generado `Casks/domohome.rb` al tap `DevnisG/homebrew-tap`. Si volvés a empaquetar la app, reemplazá también el cask y el archivo de suma de verificación.
+El script usa Apple Silicon por defecto. Si configuraste el perfil de notarización, envía la app a Apple, adjunta el comprobante y verifica el resultado. Después genera `DomoHome-1.0.1-arm64.zip` y su archivo `.sha256`.
 
 ## Licencia y autoría
 
@@ -152,17 +141,9 @@ Lights and the lock are configured independently. Remote unlocking depends on th
 
 Liquid Glass is used when available, with native materials as a fallback on earlier macOS versions.
 
-### Homebrew
+### Install from source
 
-Once the release ZIP and cask are published, install DomoHome on Apple Silicon from DevnisG’s tap.
-
-```sh
-brew tap devnisg/tap
-brew install --cask devnisg/tap/domohome
-open -a DomoHome
-```
-
-To update a Homebrew installation, run `brew upgrade --cask devnisg/tap/domohome`. If you installed the app manually, avoid keeping duplicate copies in Applications.
+Follow the [development steps](#development). For local use, select **Sign to Run Locally** in Xcode and build the **DomoHome** scheme. Choose **Product → Show Build Folder in Finder**, locate `DomoHome.app` under **Products** and copy it to `~/Applications` or `/Applications`. If you already have a copy, choose **Quit** from its menu bar icon before replacing it.
 
 ### First launch
 
@@ -215,22 +196,22 @@ bash scripts/build-tuya-helper.sh osx-arm64
 open DomoHome.xcodeproj
 ```
 
-To check the build without a personal signing account, run the following command. Distribution requires a Developer ID signature.
+To check the build without a personal signing account, run the following command. To run the app, use the local signing option above.
 
 ```sh
 xcodebuild -project DomoHome.xcodeproj -scheme DomoHome \
   -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The tests use synthetic data. The last command checks the cask against a local Release build, its helper and its Siri actions. It requires Homebrew and runs without installing the app or fetching the release from GitHub.
+The tests use synthetic data. The last command checks a local Release build, its doorbell helper, its Siri actions and the SHA-256 checksum of a temporary ZIP. Adjust the path if you installed the app elsewhere.
 
 ```sh
 bash scripts/test-configuration.sh
 bash scripts/test-doorbell-process.sh
-bash scripts/package-release.sh --test-cask "$HOME/Applications/DomoHome.app"
+bash scripts/package-release.sh --test-archive "$HOME/Applications/DomoHome.app"
 ```
 
-#### Distribution and cask
+#### Distribution with Developer ID
 
 Set `DOMOHOME_SIGNING_IDENTITY` to a Developer ID Application identity and `DOMOHOME_NOTARY_PROFILE` to the notarization profile in Keychain. Use a new directory outside the repository. The audit requires Gitleaks.
 
@@ -239,10 +220,7 @@ bash scripts/audit-secrets.sh
 bash scripts/package-release.sh "$HOME/DomoHome-1.0.1"
 ```
 
-The default target is Apple Silicon. With the profile configured, the script submits the app to Apple, staples the notarization ticket and verifies the result. It then creates the final ZIP, calculates its SHA-256 and fills in the [cask template](Packaging/domohome.rb.in).
-
-1. Publish `DomoHome-1.0.1-arm64.zip` and `DomoHome-1.0.1-arm64.zip.sha256` in the `v1.0.1` release of [DevnisG/DomoHome](https://github.com/DevnisG/DomoHome/releases).
-2. Copy the generated `Casks/domohome.rb` to `DevnisG/homebrew-tap`. Each time you repackage the app, update both the checksum file and the cask.
+The default target is Apple Silicon. With the notarization profile configured, the script submits the app to Apple, staples the ticket and verifies the result. It then creates `DomoHome-1.0.1-arm64.zip` and its `.sha256` file.
 
 ### License and author
 

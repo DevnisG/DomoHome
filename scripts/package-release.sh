@@ -23,45 +23,29 @@ verify_app() {
     "$app/Contents/Helpers/TuyaMessageService" --self-test
 }
 
-package_cask() {
-    local app="$1" architecture="$2" output="$3" version name digest
+package_archive() {
+    local app="$1" architecture="$2" output="$3" version name
     version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
     name="DomoHome-$version-$architecture.zip"
     ditto -c -k --keepParent "$app" "$output/$name"
     (cd "$output" && shasum -a 256 "$name" > "$name.sha256")
-    digest="$(awk '{print $1}' "$output/$name.sha256")"
-    [[ "$digest" =~ ^[a-f0-9]{64}$ ]] || exit 2
-    mkdir "$output/Casks"
-    sed -e "s/@VERSION@/$version/g" -e "s/@ARCH@/$architecture/g" -e "s/@SHA256@/$digest/g" \
-        "$project_root/Packaging/domohome.rb.in" > "$output/Casks/domohome.rb"
 }
 
-if [[ "${1:-}" == --test-cask ]]; then
+if [[ "${1:-}" == --test-archive ]]; then
     app="${2:-$HOME/Applications/DomoHome.app}"
     [[ "$(basename "$app")" == DomoHome.app ]] || exit 2
     app="$(cd "$app" && pwd -P)"
     architecture="$(lipo -archs "$app/Contents/MacOS/DomoHome")"
     case "$architecture" in arm64|x86_64) ;; *) exit 2 ;; esac
     verify_app "$app" "$architecture"
-    work="$(mktemp -d "${TMPDIR:-/tmp}/domohome-cask.XXXXXX")"
+    work="$(mktemp -d "${TMPDIR:-/tmp}/domohome-archive.XXXXXX")"
     trap 'rm -rf "$work"' EXIT
-    package_cask "$app" "$architecture" "$work"
+    package_archive "$app" "$architecture" "$work"
     cd "$work"
     shasum -a 256 -c *.zip.sha256
     unzip -p *.zip DomoHome.app/Contents/Info.plist | cmp - "$app/Contents/Info.plist"
-    ruby -c Casks/domohome.rb
-    export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 HOMEBREW_NO_ANALYTICS=1
-    export HOMEBREW_CACHE="$work/cache" HOMEBREW_LOGS="$work/logs" HOMEBREW_DEVELOPER=1
-    brew ruby -e '
-    require "cask/cask_loader"
-    require "digest"
-    cask = Cask::CaskLoader.from_content(File.read("Casks/domohome.rb"))
-    archive = Dir["*.zip"].fetch(0)
-    abort unless cask.token == "domohome" && cask.sha256.to_s == Digest::SHA256.file(archive).hexdigest
-    abort unless cask.url.to_s == "https://github.com/DevnisG/DomoHome/releases/download/v#{cask.version}/#{archive}"
-    puts "PASS: #{cask.token} #{cask.version} #{cask.url}"
-    '
+    echo "PASS: DomoHome release archive"
     exit 0
 fi
 
@@ -93,4 +77,4 @@ if [[ -n "${DOMOHOME_NOTARY_PROFILE:-}" ]]; then
     spctl --assess --type execute "$app"
     rm "$output_directory/submit.zip"
 fi
-package_cask "$app" "$architecture" "$output_directory"
+package_archive "$app" "$architecture" "$output_directory"
