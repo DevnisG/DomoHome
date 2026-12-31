@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var controller: HomeController
     @EnvironmentObject private var shortcutManager: GlobalShortcutManager
     @AppStorage(AppLanguage.preferenceKey) private var languageCode = AppLanguage.spanish.rawValue
+    @AppStorage(SiriSettings.lightTargetKey) private var siriTarget = SiriSettings.allLights
     @StateObject private var loginItemManager = LoginItemManager()
 
     @State private var lightNames: [String: String] = [:]
@@ -51,6 +52,10 @@ struct SettingsView: View {
                             }
                         }
                         .id("devices")
+                        settingsSection("Siri y Atajos", icon: "waveform") {
+                            siriCard
+                        }
+                        .id("siri")
                         settingsSection("Atajos de teclado", icon: "keyboard") {
                             shortcutCard
                         }
@@ -69,7 +74,18 @@ struct SettingsView: View {
                     if selection != nil { proxy.scrollTo("devices", anchor: .top) }
                 }
                 .onAppear {
-                    if !controller.hasConfiguredDevices { proxy.scrollTo("devices", anchor: .top) }
+                    if controller.showSiriSettings {
+                        proxy.scrollTo("siri", anchor: .top)
+                        controller.showSiriSettings = false
+                    } else if !controller.hasConfiguredDevices {
+                        proxy.scrollTo("devices", anchor: .top)
+                    }
+                }
+                .onChange(of: controller.showSiriSettings) { _, requested in
+                    if requested {
+                        proxy.scrollTo("siri", anchor: .top)
+                        controller.showSiriSettings = false
+                    }
                 }
             }
             if hasUnsavedLabels { labelActions.padding(.bottom, 8) }
@@ -107,6 +123,45 @@ struct SettingsView: View {
                     .controlSize(.small)
             }
         }
+    }
+
+    private var siriCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(L10n.text("Cuando digo «la luz»")).font(.subheadline.weight(.medium))
+                Spacer()
+                Picker(L10n.text("Luces para Siri"), selection: $siriTarget) {
+                    Text(L10n.text("Todas las luces")).tag(SiriSettings.allLights)
+                    ForEach(controller.menuLightGroups, id: \.shortcutID) { group in
+                        Text(group.title).tag(group.shortcutID)
+                    }
+                    if siriTarget != SiriSettings.allLights && !controller.menuLightGroups.contains(where: { $0.shortcutID == siriTarget }) {
+                        Text(L10n.text("Grupo no disponible")).tag(siriTarget)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 210)
+                .disabled(controller.menuLightGroups.isEmpty)
+            }
+            Divider()
+            Label(L10n.text("Oye Siri, prendé la luz"), systemImage: "lightbulb.fill")
+            Label(L10n.text("Oye Siri, apagá la luz"), systemImage: "lightbulb.slash")
+            Label(L10n.text("Oye Siri, abrí la puerta"), systemImage: "lock.open.fill")
+            Text(L10n.text("Para abrir, el timbre debe tener una solicitud vigente y la Mac debe estar desbloqueada. Siri pide confirmación."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Divider()
+            Text(L10n.text("En Atajos, agregá cada acción de DomoHome y nombrá el atajo con la frase que sigue a «Oye Siri»."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Link(L10n.text("Abrir Atajos"), destination: URL(string: "shortcuts://")!)
+                Spacer()
+                Link(L10n.text("Crear atajo"), destination: URL(string: "shortcuts://create-shortcut")!)
+            }
+            .font(.subheadline.weight(.medium))
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface(cornerRadius: 22)
     }
 
     private var shortcutCard: some View {

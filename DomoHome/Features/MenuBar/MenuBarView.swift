@@ -46,14 +46,21 @@ struct MenuBarView: NSViewRepresentable {
 final class MenuItemRowView: NSView {
     private let titleLabel: NSTextField
     private let symbolView = NSImageView()
+    private let shortcutLabel = NSTextField(labelWithString: "")
     private var pointerTrackingArea: NSTrackingArea?
     private var isHighlighted = false
 
-    init(title: String, symbol: String) {
+    init(title: String, symbol: String, shortcut: String) {
         titleLabel = NSTextField(labelWithString: title)
         let font = NSFont.menuFont(ofSize: 0)
         let titleWidth = (title as NSString).size(withAttributes: [.font: font]).width
-        super.init(frame: NSRect(x: 0, y: 0, width: max(196, ceil(titleWidth) + 58), height: 26))
+        let shortcutWidth = (shortcut as NSString).size(withAttributes: [.font: font]).width
+        super.init(frame: NSRect(x: 0, y: 0, width: max(222, ceil(titleWidth + shortcutWidth) + 76), height: 26))
+        shortcutLabel.font = font
+        shortcutLabel.stringValue = shortcut
+        shortcutLabel.sizeToFit()
+        shortcutLabel.setAccessibilityElement(false)
+        addSubview(shortcutLabel)
 
         autoresizingMask = [.width]
         titleLabel.font = font
@@ -71,7 +78,7 @@ final class MenuItemRowView: NSView {
         addSubview(symbolView)
         setAccessibilityElement(true)
         setAccessibilityRole(.menuItem)
-        setAccessibilityLabel(title)
+        setAccessibilityLabel(shortcut.isEmpty ? title : title + ", " + shortcut)
         updateAppearance()
     }
 
@@ -91,7 +98,9 @@ final class MenuItemRowView: NSView {
 
     override func layout() {
         super.layout()
-        titleLabel.frame = NSRect(x: 14, y: (bounds.height - 18) / 2, width: max(0, bounds.width - 58), height: 18)
+        let shortcutWidth = shortcutLabel.frame.width
+        shortcutLabel.frame.origin = NSPoint(x: bounds.maxX - 40 - shortcutWidth, y: (bounds.height - shortcutLabel.frame.height) / 2)
+        titleLabel.frame = NSRect(x: 14, y: (bounds.height - 18) / 2, width: max(0, bounds.width - 64 - shortcutWidth), height: 18)
         symbolView.frame = NSRect(x: bounds.maxX - 30, y: (bounds.height - 16) / 2, width: 16, height: 16)
     }
 
@@ -176,6 +185,7 @@ final class MenuItemRowView: NSView {
         } else {
             color = .labelColor
         }
+        shortcutLabel.textColor = isHighlighted || enclosingMenuItem?.isEnabled == false ? color : .secondaryLabelColor
         titleLabel.textColor = color
         symbolView.contentTintColor = color
     }

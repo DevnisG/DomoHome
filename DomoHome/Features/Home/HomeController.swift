@@ -4,6 +4,8 @@ import SwiftUI
 
 @MainActor
 final class HomeController: ObservableObject {
+    static let shared = HomeController()
+
     enum Page {
         case home
         case settings
@@ -20,6 +22,7 @@ final class HomeController: ObservableObject {
     }
 
     @Published var page: Page = .home
+    @Published var showSiriSettings = false
     @Published private(set) var isLaunching = true
     @Published private(set) var launchProgress = 0.0
     @Published private(set) var launchCompletedChecks = 0
@@ -49,7 +52,6 @@ final class HomeController: ObservableObject {
     lazy var voiceCommands = VoiceCommandManager(controller: self)
     let doorbell = DoorbellService()
     var onDoorbellInteraction: (() -> Void)?
-    private var notificationSessionID: UUID?
 
     private var lightsConfig: LightsConfiguration?
     private var lockClient: TuyaCloudClient?
@@ -61,6 +63,13 @@ final class HomeController: ObservableObject {
     private var failedAction: Action?
     private var feedbackRevision = UUID()
     private var configurationRevision = UUID()
+
+    var menuLightGroups: [(id: String, title: String, shortcutID: String)] {
+        if !lightGroups.isEmpty {
+            return lightGroups.map { ($0.id, $0.title, $0.shortcutActionID) }
+        }
+        return configurationDocument.menuGroups
+    }
 
     var hasConfiguredDevices: Bool {
         !lightGroups.isEmpty || lockConfigurationLoaded
@@ -198,9 +207,7 @@ final class HomeController: ObservableObject {
         doorbell.configure()
         doorbell.notifications.onOpen = { [weak self] sessionID in
             guard let self else { return }
-            notificationSessionID = sessionID
-            run(.doorUnlock)
-            notificationSessionID = nil
+            run(.doorUnlock, sessionID: sessionID)
             onDoorbellInteraction?()
             NSApp.activate(ignoringOtherApps: true)
         }
@@ -303,7 +310,7 @@ final class HomeController: ObservableObject {
     }
 
     @discardableResult
-    func run(_ action: Action) -> Bool {
+    func run(_ action: Action, sessionID: UUID? = nil) -> Bool {
         guard !isBusy, !isLaunching else { return false }
         if [.doorUnlock, .doorWaitAndUnlock].contains(action), !doorbell.canUnlock {
             dismissFeedback()
@@ -312,16 +319,24 @@ final class HomeController: ObservableObject {
             hasActionFeedback = true
             return false
         }
-        let requestedSessionID = notificationSessionID
         dismissFeedback()
         isBusy = true
         activeAction = action
         hasActionFeedback = true
         currentTask = Task { [weak self] in
             guard let self else { return }
-            await self.perform(action, sessionID: requestedSessionID)
+            await self.perform(action, sessionID: sessionID)
         }
         return true
+    }
+
+    func performShortcut(_ action: Action, sessionID: UUID? = nil) async throws -> String {
+        try Task.checkCancellation()
+        guard !isLaunching, !isBusy else { throw SiriCommandError.busy }
+        guard run(action, sessionID: sessionID), let task = currentTask else { throw SiriCommandError.failed }
+        await task.value
+        guard completedAction == action, !statusIsError else { throw SiriCommandError.failed }
+        return statusText
     }
 
     func cancelCurrentAction() {

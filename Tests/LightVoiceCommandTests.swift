@@ -38,3 +38,28 @@ final class LightVoiceCommandTests: XCTestCase {
         XCTAssertNil(LightVoiceCommand.parse("Unlock the door", groups: groups, language: .english))
     }
 }
+
+final class SiriSettingsTests: XCTestCase {
+    private func light(_ id: String, group: String) -> LightConfiguration {
+        LightConfiguration(name: id, deviceID: id, ip: "", localKey: "", version: 3.3, displayName: id, group: group)
+    }
+
+    func testSiriUsesOnlySelectedGroupAndFailsIfItDisappears() throws {
+        let first = LightGroup(id: "first", title: "First", lights: [light("fixture-a", group: "First")])
+        let second = LightGroup(id: "second", title: "Second", lights: [light("fixture-b", group: "Second")])
+        XCTAssertNil(try SiriSettings.target(in: [first, second], selection: SiriSettings.allLights))
+        XCTAssertEqual(try SiriSettings.target(in: [first, second], selection: second.shortcutActionID), second.id)
+        XCTAssertThrowsError(try SiriSettings.target(in: [first], selection: second.shortcutActionID))
+        XCTAssertThrowsError(try SiriSettings.target(in: [], selection: SiriSettings.allLights))
+    }
+
+    func testUnavailableLightsKeepTheirMenuNamesAndBindings() {
+        let lights = [light("fixture-a", group: "Hall"), light("fixture-b", group: "Hall")]
+        let document = ConfigurationDocument(lights: lights.reversed().map {
+            StoredLight(deviceID: $0.id, ip: "", version: 3.3, displayName: $0.name, group: "Hall", credentialReference: "")
+        })
+        XCTAssertEqual(document.menuGroups.count, 1)
+        XCTAssertEqual(document.menuGroups.first?.title, "Hall")
+        XCTAssertEqual(document.menuGroups.first?.shortcutID, LightGroup(id: "group:hall", title: "Hall", lights: lights).shortcutActionID)
+    }
+}

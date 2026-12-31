@@ -105,3 +105,21 @@ enum TuyaRegion: String, CaseIterable, Identifiable {
         return host
     }
 }
+
+extension ConfigurationDocument {
+    var menuGroups: [(id: String, title: String, shortcutID: String)] {
+        var groups: [(id: String, title: String, members: [String])] = []
+        for (index, light) in lights.enumerated() {
+            let group = light.group.trimmingCharacters(in: .whitespacesAndNewlines)
+            let label = light.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let id = group.isEmpty ? "device:\(light.id)" : "group:\(group.lowercased())"
+            let title = group.isEmpty ? label : group
+            if let position = groups.firstIndex(where: { $0.id == id }) {
+                groups[position].members.append(light.id)
+            } else {
+                groups.append((id, title.isEmpty ? L10n.format("Luz %@", String(index + 1)) : title, [light.id]))
+            }
+        }
+        return groups.map { ($0.id, $0.title, LightGroup.shortcutID(for: $0.members)) }
+    }
+}

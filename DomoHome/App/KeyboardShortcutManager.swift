@@ -209,6 +209,8 @@ final class GlobalShortcutManager: ObservableObject {
         var validIDs = Set(groups.map(\.shortcutActionID))
         if !groups.isEmpty { validIDs.formUnion(["lights.toggle", "lights.voice"]) }
         if hasLock { validIDs.formUnion(["door.unlock", "door.wait"]) }
+        let preserveLights = controller?.lightsConfigurationError != nil || controller?.configurationStorageError != nil
+        let preserveLock = controller?.lockConfigurationError != nil || controller?.configurationStorageError != nil
         var updated = bindings
         let previousOn = updated.removeValue(forKey: "lights.on")
         let previousOff = updated.removeValue(forKey: "lights.off")
@@ -221,7 +223,11 @@ final class GlobalShortcutManager: ObservableObject {
                 updated[group.shortcutActionID] = binding
             }
         }
-        updated = updated.filter { validIDs.contains($0.key) }
+        updated = updated.filter { entry in
+            validIDs.contains(entry.key)
+                || (preserveLights && (entry.key.hasPrefix("light:") || entry.key.hasPrefix("lights.")))
+                || (preserveLock && entry.key.hasPrefix("door."))
+        }
         let changed = validActionIDs != validIDs || updated != bindings
         validActionIDs = validIDs
         if updated != bindings {

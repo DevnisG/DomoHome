@@ -47,7 +47,11 @@ struct LightGroup: Identifiable {
     let lights: [LightConfiguration]
 
     var shortcutActionID: String {
-        let members = lights.map(\.id).sorted().map { "\($0.utf8.count):\($0)" }.joined()
+        Self.shortcutID(for: lights.map(\.id))
+    }
+
+    static func shortcutID(for ids: [String]) -> String {
+        let members = ids.sorted().map { "\($0.utf8.count):\($0)" }.joined()
         let digest = SHA256.hash(data: Data(members.utf8)).map { String(format: "%02x", $0) }.joined()
         return "light:members:\(digest)"
     }

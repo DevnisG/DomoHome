@@ -12,7 +12,7 @@ struct DomoHomeApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
-    private let controller = HomeController()
+    private let controller = HomeController.shared
     private let shortcutManager = GlobalShortcutManager()
     private var statusItem: NSStatusItem?
     private var controlPanel: NSWindow?
@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         shortcutManager.configure(controller: controller)
         controller.onDoorbellInteraction = { [weak self] in self?.openControlPanel() }
         controller.startDoorbellService()
+        DomoHomeShortcuts.updateAppShortcutParameters()
         configureStatusItem()
         if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: url) {
@@ -80,51 +81,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             menu.addItem(.separator())
         }
 
-        if !controller.lightGroups.isEmpty {
-            let listening = controller.voiceCommands.isActive
-            menu.addItem(menuItem(L10n.text(listening ? "Cancelar comando de voz" : "Comando de voz"),
-                                  symbol: listening ? "mic.slash" : "mic.fill",
-                                  action: #selector(toggleVoiceCommand(_:)),
-                                  enabled: listening || (!controller.isBusy && !controller.isLaunching)))
-            menu.addItem(.separator())
-            menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Todas las luces")))
-            menu.addItem(menuItem(L10n.text("Encender todas"), symbol: "sun.max.fill",
-                                  action: #selector(turnAllLightsOn(_:)), enabled: !controller.isBusy))
-            menu.addItem(menuItem(L10n.text("Apagar todas"), symbol: "moon.fill",
-                                  action: #selector(turnAllLightsOff(_:)), enabled: !controller.isBusy))
-            menu.addItem(.separator())
-        }
+        let ready = !controller.isBusy && !controller.isLaunching
+        let lightsReady = ready && !controller.lightGroups.isEmpty
+        let lockReady = ready && controller.lockConfigurationLoaded
+        let listening = controller.voiceCommands.isActive
+        menu.addItem(menuItem(L10n.text(listening ? "Cancelar comando de voz" : "Comando de voz"),
+                              symbol: listening ? "mic.slash" : "mic.fill", action: #selector(toggleVoiceCommand(_:)),
+                              shortcuts: ["lights.voice"], enabled: listening || lightsReady))
+        menu.addItem(menuItem(L10n.text("Siri y Atajos…"), symbol: "waveform", action: #selector(showSiri(_:))))
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Todas las luces")))
+        menu.addItem(menuItem(L10n.text("Alternar todas"), symbol: "power", action: #selector(toggleAllLights(_:)),
+                              shortcuts: ["lights.toggle"], enabled: lightsReady))
+        menu.addItem(menuItem(L10n.text("Encender todas"), symbol: "sun.max.fill",
+                              action: #selector(turnAllLightsOn(_:)), enabled: lightsReady))
+        menu.addItem(menuItem(L10n.text("Apagar todas"), symbol: "moon.fill",
+                              action: #selector(turnAllLightsOff(_:)), enabled: lightsReady))
 
-        for (index, group) in controller.lightGroups.enumerated() {
-            if index > 0 {
-                menu.addItem(.separator())
-            }
+        for group in controller.menuLightGroups {
+            menu.addItem(.separator())
             menu.addItem(NSMenuItem.sectionHeader(title: group.title))
-            menu.addItem(menuItem(
-                L10n.text("Alternar"),
-                symbol: "sun.max.fill",
-                action: #selector(toggleLightGroup(_:)),
-                representedObject: group.id,
-                enabled: !controller.isBusy
-            ))
+            menu.addItem(menuItem(L10n.text("Alternar"), symbol: "sun.max.fill",
+                                  action: #selector(toggleLightGroup(_:)), representedObject: group.id,
+                                  shortcuts: [group.shortcutID], enabled: lightsReady))
         }
 
-        if controller.lockConfigurationLoaded {
-            if !controller.lightGroups.isEmpty {
-                menu.addItem(.separator())
-            }
-            menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Cerradura")))
-            menu.addItem(menuItem(
-                L10n.text("Abrir"),
-                symbol: "lock.open.fill",
-                action: #selector(unlockDoor(_:)),
-                enabled: !controller.isBusy && controller.doorbell.canUnlock
-            ))
-        }
-
-        if controller.hasConfiguredDevices {
-            menu.addItem(.separator())
-        }
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Cerradura")))
+        menu.addItem(menuItem(L10n.text("Abrir"), symbol: "lock.open.fill", action: #selector(unlockDoor(_:)),
+                              shortcuts: ["door.unlock", "door.wait"], enabled: lockReady && controller.doorbell.canUnlock))
+        menu.addItem(menuItem(L10n.text("Consultar"), symbol: "info.circle",
+                              action: #selector(checkDoor(_:)), enabled: lockReady))
+        menu.addItem(.separator())
         menu.addItem(menuItem(
             L10n.text("Mostrar"),
             symbol: "house",
@@ -176,14 +164,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         symbol: String,
         action: Selector,
         representedObject: Any? = nil,
+        shortcuts: [String] = [],
         enabled: Bool = true
     ) -> NSMenuItem {
         let item = ActionMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = self
         item.representedObject = representedObject
         item.isEnabled = enabled
-        item.view = MenuItemRowView(title: title, symbol: symbol)
+        let keys = shortcuts.compactMap { shortcutManager.binding(for: $0)?.displayName }.joined(separator: "  /  ")
+        item.view = MenuItemRowView(title: title, symbol: symbol, shortcut: keys)
         return item
+    }
+
+    @objc private func showSiri(_ sender: NSMenuItem) {
+        controller.showSiriSettings = true
+        showSettings(sender)
+    }
+
+    @objc private func toggleAllLights(_ sender: NSMenuItem) {
+        controller.run(.toggleAllLights)
+    }
+
+    @objc private func checkDoor(_ sender: NSMenuItem) {
+        controller.run(.doorStatus)
     }
 
     @objc private func toggleVoiceCommand(_ sender: NSMenuItem) {

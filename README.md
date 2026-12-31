@@ -49,7 +49,17 @@ La firma y notarización necesarias para distribuir una app macOS son un paso se
 
 Con DomoHome en Aplicaciones, activá **Ajustes → Ajustes generales → Iniciar con la Mac**. Si ya usás un lanzador externo, elegí un solo método de inicio. Al iniciar sesión quedan activos el menú, los atajos y el timbre configurado. Para abrir el panel, elegí **Mostrar** o **Ajustes** en el menú que tiene el ícono y la versión de DomoHome. Desde Terminal, podés pedir la ventana con `open -a DomoHome --args --show`.
 
-## Comandos de voz
+## Siri y Atajos
+
+En el menú de DomoHome se muestran las combinaciones asignadas a las luces y a la cerradura. Si el Llavero no está disponible, las acciones quedan deshabilitadas y las asignaciones se conservan.
+
+Abrí **Siri y Atajos…** desde el menú o buscá esa sección en Ajustes. Elegí si «la luz» corresponde a todas las luces o a un grupo. Si ese grupo cambia de integrantes, elegilo de nuevo antes de usar Siri.
+
+Para usar frases cortas en la Mac, creá tres atajos personales en Atajos. En cada uno agregá la acción de DomoHome del mismo nombre. Decí «Oye Siri» seguido de «Prendé la luz», «Apagá la luz» o «Abrí la puerta». Si Siri interpreta una frase como una orden de Casa, elegí un nombre distinto en Atajos.
+
+La apertura requiere una solicitud vigente del timbre, la sesión local desbloqueada y confirmación. Si la solicitud vence o cambia mientras confirmás, DomoHome cancela la operación. Siri se configura en macOS y funciona por separado del micrófono de DomoHome.
+
+## Comandos de voz locales
 
 Configurá al menos una luz. Elegí **Comando de voz** en la barra de menú o asignale un atajo en **Ajustes → Atajos de teclado**. La primera vez, macOS pide acceso al reconocimiento de voz y al micrófono. Esperá a ver **Escuchando…** y decí una sola orden en el idioma de la app.
 
@@ -125,7 +135,17 @@ The signing and notarization required to distribute a macOS app are separate fro
 
 Move DomoHome to Applications and enable **Settings → General settings → Start at login**. Use just one startup method if you already have an external launcher. The menu, shortcuts and configured doorbell remain active at login. Choose **Show** or **Settings** in the menu with the app icon and version to open the panel. From Terminal, use `open -a DomoHome --args --show` to request the window.
 
-### Voice commands
+### Siri and Shortcuts
+
+The DomoHome menu shows keyboard shortcuts for lights and the lock. If Keychain is unavailable, actions are disabled and bindings are retained.
+
+Open **Siri & Shortcuts** in the menu or Settings and choose all lights or a single group for “the light”. If group membership changes, select the group again.
+
+For short phrases on Mac, create a personal shortcut for each DomoHome action in Shortcuts. Use matching names and say “Hey Siri” followed by “Turn on the light”, “Turn off the light” or “Open the door”. If Siri routes a phrase to Home, choose a distinct shortcut name.
+
+Opening the door requires a current doorbell request, an unlocked local session and confirmation. A changed or expired request cancels the operation. Siri runs independently of DomoHome’s microphone.
+
+### Local voice commands
 
 Configure at least one light. Choose **Voice command** from the menu bar or assign a shortcut in **Settings → Keyboard shortcuts**. Allow speech recognition and microphone access on first use. Wait for **Listening…** and speak one command in the app language.
 

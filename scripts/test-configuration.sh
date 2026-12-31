@@ -25,6 +25,7 @@ xcrun swiftc -emit-library -module-name ConfigurationTests -sdk "$sdk_path" \
     "$project_root/DomoHome/App/LoginItemManager.swift" \
     "$project_root/DomoHome/Domain/DeviceConfiguration.swift" \
     "$project_root/DomoHome/Domain/LightVoiceCommand.swift" \
+    "$project_root/DomoHome/Domain/SiriSettings.swift" \
     "$project_root/DomoHome/Domain/ConfigurationDocument.swift" \
     "$project_root/DomoHome/Infrastructure/Configuration/CredentialStore.swift" \
     "$project_root/DomoHome/Infrastructure/Configuration/ConfigurationValidator.swift" \

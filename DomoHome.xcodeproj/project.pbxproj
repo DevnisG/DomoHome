@@ -9,7 +9,9 @@
 /* Begin PBXBuildFile section */
         A10000000000000000000040 = {isa = PBXBuildFile; fileRef = B10000000000000000000040; };
         A10000000000000000000041 = {isa = PBXBuildFile; fileRef = B10000000000000000000041; };
+        A10000000000000000000043 = {isa = PBXBuildFile; fileRef = B10000000000000000000043; };
         A10000000000000000000042 = {isa = PBXBuildFile; fileRef = B10000000000000000000042; };
+        A10000000000000000000050 = {isa = PBXBuildFile; fileRef = B10000000000000000000050; };
 		A10000000000000000000001 /* DomoHomeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* DomoHomeApp.swift */; };
 		A10000000000000000000002 /* DeviceConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* DeviceConfiguration.swift */; };
 		A10000000000000000000003 /* HomeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* HomeController.swift */; };
@@ -38,12 +40,16 @@
 		A10000000000000000000033 = {isa = PBXBuildFile; fileRef = B10000000000000000000033; };
 		A10000000000000000000034 = {isa = PBXBuildFile; fileRef = B10000000000000000000034; };
 		A10000000000000000000035 = {isa = PBXBuildFile; fileRef = B10000000000000000000035; };
+        A10000000000000000000044 = {isa = PBXBuildFile; fileRef = D10000000000000000000044; };
+        A10000000000000000000045 = {isa = PBXBuildFile; fileRef = D10000000000000000000045; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
         B10000000000000000000040 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemManager.swift; sourceTree = "<group>"; };
         B10000000000000000000041 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommandManager.swift; sourceTree = "<group>"; };
+        B10000000000000000000043 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriShortcuts.swift; sourceTree = "<group>"; };
         B10000000000000000000042 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightVoiceCommand.swift; sourceTree = "<group>"; };
+        B10000000000000000000050 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriSettings.swift; sourceTree = "<group>"; };
 		B10000000000000000000001 /* DomoHomeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomoHomeApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* DeviceConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceConfiguration.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* HomeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeController.swift; sourceTree = "<group>"; };
@@ -78,6 +84,10 @@
 		B10000000000000000000033 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorbellNotificationManager.swift; sourceTree = "<group>"; };
 		B10000000000000000000034 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorbellService.swift; sourceTree = "<group>"; };
 		B10000000000000000000035 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorbellAlertPresenter.swift; sourceTree = "<group>"; };
+        B10000000000000000000046 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+        B10000000000000000000047 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+        B10000000000000000000048 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+        B10000000000000000000049 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +130,7 @@
 				B10000000000000000000001 /* DomoHomeApp.swift */,
                 B10000000000000000000040,
                 B10000000000000000000041,
+                B10000000000000000000043,
 				B10000000000000000000018 /* Localization.swift */,
 				B10000000000000000000019 /* KeyboardShortcutManager.swift */,
 			);
@@ -131,6 +142,7 @@
 			children = (
 				B10000000000000000000002 /* DeviceConfiguration.swift */,
                 B10000000000000000000042,
+                B10000000000000000000050,
 				B10000000000000000000020 /* ConfigurationDocument.swift */,
 			);
 			path = Domain;
@@ -173,6 +185,8 @@
 				B1000000000000000000000C /* Info.plist */,
 				B1000000000000000000001A /* Octicons-LICENSE.txt */,
 				D10000000000000000000012 /* InfoPlist.strings */,
+                D10000000000000000000045,
+                D10000000000000000000044,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -313,6 +327,8 @@
 				A1000000000000000000000B /* Assets.xcassets in Resources */,
 				A10000000000000000000011 /* Octicons-LICENSE.txt in Resources */,
 				A10000000000000000000024 /* InfoPlist.strings in Resources */,
+                A10000000000000000000045,
+                A10000000000000000000044,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -348,7 +364,9 @@
 				A10000000000000000000001 /* DomoHomeApp.swift in Sources */,
                 A10000000000000000000040,
                 A10000000000000000000041,
+                A10000000000000000000043,
                 A10000000000000000000042,
+                A10000000000000000000050,
 				A10000000000000000000002 /* DeviceConfiguration.swift in Sources */,
 				A10000000000000000000003 /* HomeController.swift in Sources */,
 				A10000000000000000000004 /* CRC32.swift in Sources */,
@@ -382,6 +400,8 @@
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
+        D10000000000000000000044 = {isa = PBXVariantGroup; children = (B10000000000000000000046, B10000000000000000000047,); name = Localizable.strings; sourceTree = "<group>"; };
+        D10000000000000000000045 = {isa = PBXVariantGroup; children = (B10000000000000000000048, B10000000000000000000049,); name = AppShortcuts.strings; sourceTree = "<group>"; };
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
