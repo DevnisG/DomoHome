@@ -2,7 +2,7 @@
 
 **Control local de luces Tuya y una cerradura compatible desde macOS.** DomoHome es una app nativa, bilingüe y pensada para la barra de menú, con configuración independiente para cada integración.
 
-**v1.0.2 · 31 de diciembre de 2026 · macOS 14 o posterior**
+**v1.0.1 · 31 de diciembre de 2026 · macOS 14 o posterior**
 
 [English](#english)
 
@@ -81,7 +81,7 @@ Distribuido bajo la licencia [MIT](LICENSE). Copyright © 2026 Denis Gontero · 
 
 **Control Tuya lights and a compatible smart lock from macOS.** DomoHome is a native, bilingual app with a menu bar interface and independent setup for each integration.
 
-**v1.0.2 · December 31, 2026 · macOS 14 or later**
+**v1.0.1 · December 31, 2026 · macOS 14 or later**
 
 ### Features
 
