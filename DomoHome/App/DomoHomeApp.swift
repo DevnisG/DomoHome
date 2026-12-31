@@ -65,6 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         guard let controller else { return }
         menu.removeAllItems()
+        if menu === statusItem?.menu {
+            menu.addItem(MenuBarHeader.menuItem())
+            menu.addItem(.separator())
+        }
 
         if !controller.lightGroups.isEmpty {
             menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Todas las luces")))
@@ -102,7 +106,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ))
         }
 
-        menu.addItem(.separator())
+        if controller.hasConfiguredDevices {
+            menu.addItem(.separator())
+        }
         menu.addItem(menuItem(
             L10n.text("Mostrar"),
             symbol: "house",
@@ -195,5 +201,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func quit(_ sender: NSMenuItem) {
         NSApplication.shared.terminate(nil)
+    }
+}
+
+extension Bundle {
+    var appVersion: String {
+        "v" + (object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0")
     }
 }

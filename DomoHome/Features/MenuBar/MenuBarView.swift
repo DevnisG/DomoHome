@@ -198,3 +198,36 @@ final class ActionMenuItem: NSMenuItem {
         return row.performAction()
     }
 }
+
+struct MenuBarHeader: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable().interpolation(.high).scaledToFit()
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("DomoHome")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(Bundle.main.appVersion)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+    }
+
+    @MainActor
+    static func menuItem() -> NSMenuItem {
+        let host = NSHostingView(rootView: MenuBarHeader())
+        host.frame.size = host.fittingSize
+        host.autoresizingMask = [.width]
+        let item = NSMenuItem()
+        item.isEnabled = false
+        item.view = host
+        return item
+    }
+}

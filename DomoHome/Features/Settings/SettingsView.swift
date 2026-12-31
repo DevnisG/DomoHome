@@ -553,10 +553,6 @@ struct SettingsView: View {
         .glassSurface(cornerRadius: 22)
     }
 
-    private var appVersion: String {
-        "v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0")
-    }
-
     private var releaseDate: String {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "DomoHomeReleaseDate") as? String, !value.isEmpty else {
             return L10n.text("Pendiente de publicación")
@@ -583,12 +579,12 @@ struct SettingsView: View {
                 Text("DomoHome")
                     .font(.title3.bold())
                 Spacer()
-                Text(appVersion)
+                Text(Bundle.main.appVersion)
                     .font(.subheadline.monospacedDigit())
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(.cyan.opacity(0.1), in: Capsule())
-                    .accessibilityLabel(L10n.text("Versión") + ": " + appVersion)
+                    .accessibilityLabel(L10n.text("Versión") + ": " + Bundle.main.appVersion)
             }
             Divider()
             aboutRow("Desarrollador", value: "Denis Gontero")
