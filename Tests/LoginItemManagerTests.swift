@@ -108,13 +108,24 @@ final class LaunchPresentationTests: XCTestCase {
             let event = NSAppleEventDescriptor(eventClass: kCoreEventClass, eventID: kAEOpenApplication,
                                                targetDescriptor: nil, returnID: -1, transactionID: 0)
             event.setParam(NSAppleEventDescriptor(enumCode: origin), forKeyword: keyAEPropData)
-            XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, sender: "com.apple.finder", arguments: []))
+            XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, arguments: []))
+            XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, arguments: ["--show"]))
         }
     }
 
-    func testLauncherAndManualOpen() {
-        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: nil, sender: nil, arguments: []))
-        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: nil, sender: "com.apple.finder", arguments: []))
-        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: nil, sender: nil, arguments: ["--show"]))
+    func testOrdinaryLaunchWithoutLoginMetadataStaysInMenuBar() {
+        let event = NSAppleEventDescriptor(eventClass: kCoreEventClass, eventID: kAEOpenApplication,
+                                           targetDescriptor: nil, returnID: -1, transactionID: 0)
+        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: nil, arguments: []))
+        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, arguments: ["DomoHome"]))
+        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: event, arguments: ["DomoHome", "--show"]))
+        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: nil, arguments: ["--show"]))
+    }
+
+    func testReopenNeverReusesInitialShowRequest() {
+        let event = NSAppleEventDescriptor(eventClass: kCoreEventClass, eventID: kAEReopenApplication,
+                                           targetDescriptor: nil, returnID: -1, transactionID: 0)
+        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, arguments: []))
+        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, arguments: ["--show"]))
     }
 }

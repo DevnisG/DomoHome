@@ -47,7 +47,7 @@ La firma y notarización necesarias para distribuir una app macOS son un paso se
 
 ## Inicio en segundo plano
 
-Con DomoHome en Aplicaciones, activá **Ajustes → Ajustes generales → Iniciar con la Mac**. Si ya usás un lanzador externo, elegí un solo método de inicio. Al iniciar sesión quedan activos el menú, los atajos y el timbre configurado. Para abrir el panel, elegí **Mostrar** o **Ajustes** en el menú que tiene el ícono y la versión de DomoHome. Desde Terminal, podés pedir la ventana con `open -a DomoHome --args --show`.
+Con DomoHome en Aplicaciones, activá **Ajustes → Ajustes generales → Iniciar con la Mac**. Si ya usás un lanzador externo, elegí un solo método de inicio. Al iniciar sesión quedan activos el menú, los atajos y el timbre configurado. Para abrir el panel, elegí **Mostrar** o **Ajustes** en el menú que tiene el ícono y la versión de DomoHome. Abrir la app desde Finder o volver a ejecutarla deja el panel oculto si estaba cerrado. Si DomoHome no está en ejecución, podés iniciar la app con el panel visible desde Terminal con `open -a DomoHome --args --show`.
 
 ## Siri y Atajos
 
@@ -133,7 +133,7 @@ The signing and notarization required to distribute a macOS app are separate fro
 
 ### Background launch
 
-Move DomoHome to Applications and enable **Settings → General settings → Start at login**. Use just one startup method if you already have an external launcher. The menu, shortcuts and configured doorbell remain active at login. Choose **Show** or **Settings** in the menu with the app icon and version to open the panel. From Terminal, use `open -a DomoHome --args --show` to request the window.
+Move DomoHome to Applications and enable **Settings → General settings → Start at login**. Use just one startup method if you already have an external launcher. The menu, shortcuts and configured doorbell remain active at login. Choose **Show** or **Settings** in the menu with the app icon and version to open the panel. Launching from Finder or reopening the app keeps a closed panel hidden. If DomoHome is not running, use `open -a DomoHome --args --show` in Terminal to launch it with the panel visible.
 
 ### Siri and Shortcuts
 
