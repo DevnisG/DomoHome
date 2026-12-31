@@ -69,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        controller.voiceCommands.cancel()
         controller.doorbell.stop()
     }
 
@@ -80,6 +81,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
 
         if !controller.lightGroups.isEmpty {
+            let listening = controller.voiceCommands.isActive
+            menu.addItem(menuItem(L10n.text(listening ? "Cancelar comando de voz" : "Comando de voz"),
+                                  symbol: listening ? "mic.slash" : "mic.fill",
+                                  action: #selector(toggleVoiceCommand(_:)),
+                                  enabled: listening || (!controller.isBusy && !controller.isLaunching)))
+            menu.addItem(.separator())
             menu.addItem(NSMenuItem.sectionHeader(title: L10n.text("Todas las luces")))
             menu.addItem(menuItem(L10n.text("Encender todas"), symbol: "sun.max.fill",
                                   action: #selector(turnAllLightsOn(_:)), enabled: !controller.isBusy))
@@ -177,6 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         item.isEnabled = enabled
         item.view = MenuItemRowView(title: title, symbol: symbol)
         return item
+    }
+
+    @objc private func toggleVoiceCommand(_ sender: NSMenuItem) {
+        controller.voiceCommands.toggle()
     }
 
     @objc private func toggleLightGroup(_ sender: NSMenuItem) {

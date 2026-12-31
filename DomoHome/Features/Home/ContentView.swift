@@ -61,7 +61,6 @@ struct ContentView: View {
         .onChange(of: languageCode) { _, _ in
             controller.languageDidChange()
         }
-
     }
 
     private var launchScreen: some View {
@@ -490,7 +489,7 @@ struct ContentView: View {
         HStack(spacing: 12) {
             Text("© \(String(Calendar.current.component(.year, from: .now))) Denis Gontero")
                 .foregroundStyle(.secondary)
-            Text("v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"))
+            Text(Bundle.main.appVersion)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 6)

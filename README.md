@@ -2,7 +2,7 @@
 
 **Control local de luces Tuya y una cerradura compatible desde macOS.** DomoHome es una app nativa, bilingüe y pensada para la barra de menú, con configuración independiente para cada integración.
 
-**v1.0.0 · 5 de octubre de 2026 · macOS 14 o posterior**
+**v1.0.2 · 31 de diciembre de 2026 · macOS 14 o posterior**
 
 [English](#english)
 
@@ -45,6 +45,20 @@ xcodebuild -project DomoHome.xcodeproj \
 
 La firma y notarización necesarias para distribuir una app macOS son un paso separado de la compilación local.
 
+## Inicio en segundo plano
+
+Con DomoHome en Aplicaciones, activá **Ajustes → Ajustes generales → Iniciar con la Mac**. Si ya usás un lanzador externo, elegí un solo método de inicio. Al iniciar sesión quedan activos el menú, los atajos y el timbre configurado. Para abrir el panel, elegí **Mostrar** o **Ajustes** en el menú que tiene el ícono y la versión de DomoHome. Desde Terminal, podés pedir la ventana con `open -a DomoHome --args --show`.
+
+## Comandos de voz
+
+Configurá al menos una luz. Elegí **Comando de voz** en la barra de menú o asignale un atajo en **Ajustes → Atajos de teclado**. La primera vez, macOS pide acceso al reconocimiento de voz y al micrófono. Esperá a ver **Escuchando…** y decí una sola orden en el idioma de la app.
+
+- «Prendé la luz de la cocina» si el grupo o la luz se llama Cocina.
+- «Alterná escritorio» para cambiar el estado de Escritorio.
+- «Apagá todas las luces» para apagar el conjunto.
+
+Repetí el atajo o cerrá el aviso para cancelar. El micrófono se detiene al terminar la frase o después de ocho segundos. DomoHome requiere reconocimiento local disponible en la Mac, no guarda audio ni transcripciones y descarta órdenes ambiguas. Solo controla luces. La cerradura queda fuera del control por voz.
+
 ## Timbre Tuya
 
 La recepción es opt-in y requiere preparar el helper autocontenido. Todos los accesos a Abrir, incluido ⌥ C si está asignado, validan una ventana DP9 vigente y una sesión de macOS desbloqueada, sin pedir Touch ID. El antiguo atajo Esperar solicitud ahora funciona como apertura manual alternativa. Las luces locales conservan su integración.
@@ -67,7 +81,7 @@ Distribuido bajo la licencia [MIT](LICENSE). Copyright © 2026 Denis Gontero · 
 
 **Control Tuya lights and a compatible smart lock from macOS.** DomoHome is a native, bilingual app with a menu bar interface and independent setup for each integration.
 
-**v1.0.0 · October 5, 2026 · macOS 14 or later**
+**v1.0.2 · December 31, 2026 · macOS 14 or later**
 
 ### Features
 
@@ -106,6 +120,20 @@ xcodebuild -project DomoHome.xcodeproj \
 ```
 
 The signing and notarization required to distribute a macOS app are separate from a local build.
+
+### Background launch
+
+Move DomoHome to Applications and enable **Settings → General settings → Start at login**. Use just one startup method if you already have an external launcher. The menu, shortcuts and configured doorbell remain active at login. Choose **Show** or **Settings** in the menu with the app icon and version to open the panel. From Terminal, use `open -a DomoHome --args --show` to request the window.
+
+### Voice commands
+
+Configure at least one light. Choose **Voice command** from the menu bar or assign a shortcut in **Settings → Keyboard shortcuts**. Allow speech recognition and microphone access on first use. Wait for **Listening…** and speak one command in the app language.
+
+- “Turn on the kitchen lights” for a light or group named Kitchen.
+- “Toggle desk” for a light or group named Desk.
+- “Turn off all lights” for every light.
+
+Press the shortcut again or close the prompt to cancel. The microphone stops after a pause or eight seconds. DomoHome requires on-device recognition, stores no audio or transcripts and ignores ambiguous commands. Voice commands only control lights and cannot unlock the door.
 
 ### Tuya doorbell
 

@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>DomoHomeReleaseDate</key>
-	<string>2026-10-22</string>
+	<string>2026-12-31</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>DomoHome guarda en Documentos la configuración local de tus dispositivos.</string>
 	<key>LSMinimumSystemVersion</key>
@@ -32,6 +32,10 @@
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>DomoHome necesita acceder a tu red local para controlar los dispositivos configurados.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>DomoHome usa el micrófono solo cuando activás un comando de voz para las luces.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>DomoHome reconoce comandos de luces en esta Mac sin enviar el audio a la nube.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

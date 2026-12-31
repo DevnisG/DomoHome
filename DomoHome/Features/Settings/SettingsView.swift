@@ -130,6 +130,11 @@ struct SettingsView: View {
             }
 
             if !controller.lightGroups.isEmpty {
+                shortcutRow(title: L10n.text("Comando de voz"), actionID: "lights.voice", icon: "mic.fill")
+                Text(L10n.text("Decí «Apagá todas las luces» o «Prendé cocina». Usá el nombre de tu grupo. Repetí el atajo para cancelar."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Divider()
                 shortcutRow(title: L10n.text("Alternar todas"), actionID: "lights.toggle", icon: "power")
                 Divider()
             }

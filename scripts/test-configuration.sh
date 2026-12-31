@@ -24,6 +24,7 @@ xcrun swiftc -emit-library -module-name ConfigurationTests -sdk "$sdk_path" \
     "$project_root/DomoHome/App/Localization.swift" \
     "$project_root/DomoHome/App/LoginItemManager.swift" \
     "$project_root/DomoHome/Domain/DeviceConfiguration.swift" \
+    "$project_root/DomoHome/Domain/LightVoiceCommand.swift" \
     "$project_root/DomoHome/Domain/ConfigurationDocument.swift" \
     "$project_root/DomoHome/Infrastructure/Configuration/CredentialStore.swift" \
     "$project_root/DomoHome/Infrastructure/Configuration/ConfigurationValidator.swift" \
@@ -36,6 +37,7 @@ xcrun swiftc -emit-library -module-name ConfigurationTests -sdk "$sdk_path" \
     "$project_root/Tests/DoorbellTests.swift" \
     "$project_root/Tests/TuyaCloudAuthorizationTests.swift" \
     "$project_root/Tests/LoginItemManagerTests.swift" \
+    "$project_root/Tests/LightVoiceCommandTests.swift" \
     "$project_root/Tests/ConfigurationStoreTests.swift" \
     -o "$test_bundle/Contents/MacOS/ConfigurationTests"
 xcrun xctest "$test_bundle"

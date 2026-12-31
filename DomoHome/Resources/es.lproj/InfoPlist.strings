@@ -1,2 +1,4 @@
 "NSLocalNetworkUsageDescription" = "DomoHome necesita acceder a tu red local para controlar los dispositivos configurados.";
 "NSDocumentsFolderUsageDescription" = "DomoHome guarda en Documentos la configuración local de tus dispositivos.";
+"NSMicrophoneUsageDescription" = "DomoHome usa el micrófono solo cuando activás un comando de voz para las luces.";
+"NSSpeechRecognitionUsageDescription" = "DomoHome reconoce comandos de luces en esta Mac sin enviar el audio a la nube.";

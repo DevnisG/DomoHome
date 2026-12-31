@@ -46,6 +46,7 @@ final class HomeController: ObservableObject {
     @Published private(set) var configurationDocument = ConfigurationDocument()
     @Published private(set) var configurationStorageError: String?
 
+    lazy var voiceCommands = VoiceCommandManager(controller: self)
     let doorbell = DoorbellService()
     var onDoorbellInteraction: (() -> Void)?
     private var notificationSessionID: UUID?
@@ -117,6 +118,7 @@ final class HomeController: ObservableObject {
 
     func reloadConfiguration() {
         guard !isBusy, bootstrapTask == nil else { return }
+        voiceCommands.cancel()
         dismissFeedback()
         configurationRevision = UUID()
         localNetworkReachable = nil

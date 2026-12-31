@@ -207,7 +207,7 @@ final class GlobalShortcutManager: ObservableObject {
 
     private func reconcileBindings(groups: [LightGroup], hasLock: Bool) {
         var validIDs = Set(groups.map(\.shortcutActionID))
-        if !groups.isEmpty { validIDs.insert("lights.toggle") }
+        if !groups.isEmpty { validIDs.formUnion(["lights.toggle", "lights.voice"]) }
         if hasLock { validIDs.formUnion(["door.unlock", "door.wait"]) }
         var updated = bindings
         let previousOn = updated.removeValue(forKey: "lights.on")
@@ -289,6 +289,10 @@ final class GlobalShortcutManager: ObservableObject {
 
     func executeShortcut(_ actionID: String) {
         guard recordingActionID == nil, validActionIDs.contains(actionID), let controller, !controller.isLaunching else { return }
+        if actionID == "lights.voice" {
+            controller.voiceCommands.toggle()
+            return
+        }
         let action: HomeController.Action
         if let group = controller.lightGroups.first(where: { $0.shortcutActionID == actionID }) {
             action = .toggleGroup(group.id)
