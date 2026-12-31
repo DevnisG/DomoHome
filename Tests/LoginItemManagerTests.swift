@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import ServiceManagement
 import XCTest
@@ -98,5 +99,22 @@ final class LoginItemManagerTests: XCTestCase {
         let app = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/DomoHome.app")
         XCTAssertTrue(LoginItemManager.isInstalled(app))
         XCTAssertFalse(LoginItemManager.isInstalled(URL(fileURLWithPath: "/Users/example/Dev/DomoHome/build/DomoHome.app")))
+    }
+}
+
+final class LaunchPresentationTests: XCTestCase {
+    func testLoginAndServiceLaunchStayInMenuBar() {
+        for origin in [keyAELaunchedAsLogInItem, keyAELaunchedAsServiceItem] {
+            let event = NSAppleEventDescriptor(eventClass: kCoreEventClass, eventID: kAEOpenApplication,
+                                               targetDescriptor: nil, returnID: -1, transactionID: 0)
+            event.setParam(NSAppleEventDescriptor(enumCode: origin), forKeyword: keyAEPropData)
+            XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: event, sender: "com.apple.finder", arguments: []))
+        }
+    }
+
+    func testLauncherAndManualOpen() {
+        XCTAssertFalse(LaunchPresentation.shouldShowPanel(event: nil, sender: nil, arguments: []))
+        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: nil, sender: "com.apple.finder", arguments: []))
+        XCTAssertTrue(LaunchPresentation.shouldShowPanel(event: nil, sender: nil, arguments: ["--show"]))
     }
 }

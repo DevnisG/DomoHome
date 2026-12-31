@@ -59,7 +59,7 @@ enum L10n {
         "Abrir cerradura (atajo alternativo)": "Open lock (alternate shortcut)",
         "Ajustes generales": "General settings",
         "Iniciar con la Mac": "Start at login",
-        "Abrir DomoHome al iniciar sesión en la Mac.": "Open DomoHome when you log in to your Mac.",
+        "Iniciar en segundo plano, sin mostrar la ventana.": "Start in the background without showing the window.",
         "Permití DomoHome en Ajustes del Sistema > General > Ítems de inicio.": "Allow DomoHome in System Settings > General > Login Items.",
         "No se pudo actualizar el inicio de sesión.": "Could not update the login item.",
         "Acerca de DomoHome": "About DomoHome",

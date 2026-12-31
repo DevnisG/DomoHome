@@ -6,7 +6,6 @@ struct ContentView: View {
 
     @EnvironmentObject private var controller: HomeController
     @EnvironmentObject private var shortcutManager: GlobalShortcutManager
-    @Environment(\.openWindow) private var openWindow
     @AppStorage(AppLanguage.preferenceKey) private var languageCode = AppLanguage.spanish.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var launchLogoVisible = false
@@ -62,13 +61,7 @@ struct ContentView: View {
         .onChange(of: languageCode) { _, _ in
             controller.languageDidChange()
         }
-        .onAppear {
-            appDelegate.configure(
-                controller: controller,
-                shortcutManager: shortcutManager,
-                openControlPanel: { openWindow(id: "controlPanel") }
-            )
-        }
+
     }
 
     private var launchScreen: some View {

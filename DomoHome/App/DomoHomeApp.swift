@@ -6,64 +6,73 @@ struct DomoHomeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        Window("DomoHome", id: "controlPanel") {
-            ContentView(appDelegate: appDelegate)
-                .environmentObject(appDelegate.homeController)
-                .environmentObject(appDelegate.globalShortcutManager)
-        }
-        .defaultSize(width: 780, height: 520)
-        .windowResizability(.contentSize)
+        Settings { EmptyView() }
     }
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    let homeController = HomeController()
-    let globalShortcutManager = GlobalShortcutManager()
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
+    private let controller = HomeController()
+    private let shortcutManager = GlobalShortcutManager()
+    private var statusItem: NSStatusItem?
+    private var controlPanel: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if !isConfigured {
-            configure(controller: homeController, shortcutManager: globalShortcutManager) {
-                NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
-            }
-        }
-        Task { await homeController.bootstrapIfNeeded() }
-    }
-
-    private var isConfigured = false
-    private var statusItem: NSStatusItem?
-    private weak var controller: HomeController?
-    private var openControlPanel: (() -> Void)?
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        false
-    }
-
-    func configure(
-        controller: HomeController,
-        shortcutManager: GlobalShortcutManager,
-        openControlPanel: @escaping () -> Void
-    ) {
-        self.controller = controller
-        self.openControlPanel = openControlPanel
-        guard !isConfigured else { return }
-        isConfigured = true
         shortcutManager.configure(controller: controller)
-        controller.onDoorbellInteraction = { [weak self] in self?.openControlPanel?() }
+        controller.onDoorbellInteraction = { [weak self] in self?.openControlPanel() }
         controller.startDoorbellService()
         configureStatusItem()
         if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: url) {
             NSApp.applicationIconImage = icon
         }
+        Task { await controller.bootstrapIfNeeded() }
+        if LaunchPresentation.shouldShowPanel {
+            openControlPanel()
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openControlPanel()
+        return false
+    }
+
+    private func openControlPanel() {
+        let window: NSWindow
+        if let controlPanel {
+            window = controlPanel
+        } else {
+            let content = ContentView(appDelegate: self)
+                .environmentObject(controller)
+                .environmentObject(shortcutManager)
+            window = NSWindow(contentViewController: NSHostingController(rootView: content))
+            window.title = "DomoHome"
+            window.styleMask = [.titled, .closable, .miniaturizable]
+            window.isRestorable = false
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.setContentSize(NSSize(width: 780, height: 520))
+            window.center()
+            controlPanel = window
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        shortcutManager.cancelRecording()
+        controlPanel = nil
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        controller?.doorbell.stop()
+        controller.doorbell.stop()
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        guard let controller else { return }
         menu.removeAllItems()
         if menu === statusItem?.menu {
             menu.addItem(MenuBarHeader.menuItem())
@@ -172,31 +181,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleLightGroup(_ sender: NSMenuItem) {
         guard let groupID = sender.representedObject as? String else { return }
-        controller?.run(.toggleGroup(groupID))
+        controller.run(.toggleGroup(groupID))
     }
 
     @objc private func turnAllLightsOn(_ sender: NSMenuItem) {
-        controller?.run(.setAllLights(true))
+        controller.run(.setAllLights(true))
     }
 
     @objc private func turnAllLightsOff(_ sender: NSMenuItem) {
-        controller?.run(.setAllLights(false))
+        controller.run(.setAllLights(false))
     }
 
     @objc private func unlockDoor(_ sender: NSMenuItem) {
-        controller?.run(.doorUnlock)
+        controller.run(.doorUnlock)
     }
 
     @objc private func showHome(_ sender: NSMenuItem) {
-        controller?.page = .home
-        openControlPanel?()
-        NSApp.activate(ignoringOtherApps: true)
+        controller.page = .home
+        openControlPanel()
     }
 
     @objc private func showSettings(_ sender: NSMenuItem) {
-        controller?.page = .settings
-        openControlPanel?()
-        NSApp.activate(ignoringOtherApps: true)
+        controller.page = .settings
+        openControlPanel()
     }
 
     @objc private func quit(_ sender: NSMenuItem) {

@@ -300,7 +300,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.text("Iniciar con la Mac"))
                     .font(.subheadline.weight(.medium))
-                Text(L10n.text("Abrir DomoHome al iniciar sesión en la Mac."))
+                Text(L10n.text("Iniciar en segundo plano, sin mostrar la ventana."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

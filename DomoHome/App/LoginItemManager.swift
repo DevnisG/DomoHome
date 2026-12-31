@@ -82,3 +82,21 @@ final class LoginItemManager: ObservableObject {
         if let observer { NotificationCenter.default.removeObserver(observer) }
     }
 }
+
+enum LaunchPresentation {
+    @MainActor
+    static var shouldShowPanel: Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let sender = event?.attributeDescriptor(forKeyword: keySenderPIDAttr).flatMap {
+            NSRunningApplication(processIdentifier: $0.int32Value)?.bundleIdentifier
+        }
+        return shouldShowPanel(event: event, sender: sender, arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func shouldShowPanel(event: NSAppleEventDescriptor?, sender: String?, arguments: [String]) -> Bool {
+        let origin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue
+        guard origin != keyAELaunchedAsLogInItem, origin != keyAELaunchedAsServiceItem else { return false }
+        if arguments.contains("--show") { return true }
+        return ["com.apple.finder", "com.apple.dock", "com.apple.Spotlight"].contains(sender ?? "")
+    }
+}
